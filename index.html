@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>有一封信想在今天给你</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(circle at 18% 16%, rgba(255,255,255,.55), transparent 42%),
+      radial-gradient(circle at 84% 82%, rgba(255,255,255,.42), transparent 45%),
+      linear-gradient(160deg, #ffe4ee 0%, #ffd1e0 45%, #ffc4d6 100%);
+    min-height: 100vh;
+    display: flex;
+    padding: 28px 16px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    color: #5c3a46;
+  }
+
+  .scene {
+    margin: auto;
+    width: 100%;
+    max-width: 540px;
+  }
+
+  .card {
+    position: relative;
+    background: rgba(255, 255, 255, .55);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, .75);
+    border-radius: 26px;
+    padding: 38px 26px 32px;
+    box-shadow: 0 22px 55px rgba(255, 120, 160, .28);
+    text-align: center;
+    overflow: hidden;
+  }
+
+  /* 视觉上隐藏 input，但仍可通过 label 触发 */
+  .sr-checkbox {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+  }
+
+  .title {
+    font-size: 25px;
+    font-weight: 700;
+    color: #7a2847;
+    letter-spacing: 1px;
+    line-height: 1.45;
+  }
+
+  .subtitle {
+    margin-top: 8px;
+    font-size: 15px;
+    color: #b06380;
+    letter-spacing: 1px;
+  }
+
+  /* ===== 信封 ===== */
+  .envelope-holder {
+    max-height: 220px;
+    opacity: 1;
+    transition: max-height .55s cubic-bezier(.22,.61,.36,1), opacity .5s ease;
+    overflow: hidden;
+  }
+
+  .envelope {
+    position: relative;
+    display: block;
+    width: 148px;
+    height: 104px;
+    margin: 0 auto 26px;
+    background: linear-gradient(160deg, #fff7f9 0%, #ffe3ec 100%);
+    border: 2px solid #f9b8cc;
+    border-radius: 14px;
+    box-shadow: 0 16px 34px rgba(255, 138, 171, .30);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    animation: float 2.8s ease-in-out infinite;
+  }
+
+  .envelope .flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-left: 74px solid transparent;
+    border-right: 74px solid transparent;
+    border-top: 60px solid #ff9dbb;
+  }
+
+  .envelope .heart {
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ff5c8a;
+    font-size: 32px;
+    line-height: 1;
+    z-index: 2;
+    animation: beat 1.4s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-9px); }
+  }
+
+  @keyframes beat {
+    0%, 100% { transform: translateX(-50%) scale(1); }
+    50% { transform: translateX(-50%) scale(1.18); }
+  }
+
+  /* 打开后信封收起 */
+  #open:checked ~ .envelope-holder {
+    max-height: 0;
+    opacity: 0;
+  }
+
+  /* ===== 信纸 ===== */
+  .letter {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    text-align: left;
+    transition: max-height 1.3s cubic-bezier(.22,.61,.36,1), opacity .7s ease;
+  }
+
+  #open:checked ~ .letter {
+    max-height: 2200px;
+    opacity: 1;
+  }
+
+  .paper {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 24px 22px 26px;
+    margin-top: 26px;
+    box-shadow: 0 12px 28px rgba(255, 120, 160, .16);
+  }
+
+  .salute {
+    font-size: 19px;
+    font-weight: 700;
+    color: #7a2847;
+    margin-bottom: 16px;
+    opacity: 0;
+  }
+
+  .line {
+    font-size: 16px;
+    line-height: 1.9;
+    color: #5c3a46;
+    margin-bottom: 10px;
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 展开后逐行淡入 */
+  #open:checked ~ .letter .salute {
+    animation: fadeInUp .7s ease forwards;
+    animation-delay: .15s;
+  }
+
+  #open:checked ~ .letter .line { animation: fadeInUp .7s ease forwards; }
+  #open:checked ~ .letter .line:nth-child(1)  { animation-delay: .35s; }
+  #open:checked ~ .letter .line:nth-child(2)  { animation-delay: .85s; }
+  #open:checked ~ .letter .line:nth-child(3)  { animation-delay: 1.35s; }
+  #open:checked ~ .letter .line:nth-child(4)  { animation-delay: 1.85s; }
+  #open:checked ~ .letter .line:nth-child(5)  { animation-delay: 2.35s; }
+  #open:checked ~ .letter .line:nth-child(6)  { animation-delay: 2.85s; }
+  #open:checked ~ .letter .line:nth-child(7)  { animation-delay: 3.35s; }
+  #open:checked ~ .letter .line:nth-child(8)  { animation-delay: 3.85s; }
+  #open:checked ~ .letter .line:nth-child(9)  { animation-delay: 4.35s; }
+  #open:checked ~ .letter .line:nth-child(10) { animation-delay: 4.85s; }
+  #open:checked ~ .letter .line:nth-child(11) { animation-delay: 5.35s; }
+  #open:checked ~ .letter .line:nth-child(12) { animation-delay: 5.85s; }
+  #open:checked ~ .letter .line:nth-child(13) { animation-delay: 6.35s; }
+  #open:checked ~ .letter .line:nth-child(14) { animation-delay: 6.85s; }
+
+  /* ===== 底部按钮 ===== */
+  .actions {
+    opacity: 0;
+    text-align: center;
+  }
+
+  #open:checked ~ .letter .actions {
+    animation: fadeInUp .8s ease forwards;
+    animation-delay: 7.15s;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+    margin-top: 28px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding: 0 28px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+    background: linear-gradient(135deg, #ff7ba3, #ff5c8a);
+    box-shadow: 0 8px 20px rgba(255, 92, 138, .35);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+
+  .btn.alt {
+    background: linear-gradient(135deg, #ffb3c9, #ff9dbb);
+    box-shadow: 0 8px 20px rgba(255, 157, 187, .35);
+  }
+
+  .btn:active {
+    transform: scale(.95);
+    box-shadow: 0 4px 12px rgba(255, 92, 138, .28);
+  }
+
+  .reply {
+    display: none;
+    margin-top: 20px;
+    padding: 15px 18px;
+    background: #fff5f8;
+    border: 1px solid #ffd6e2;
+    border-radius: 12px;
+    color: #8a4056;
+    font-size: 15px;
+    line-height: 1.75;
+    text-align: center;
+  }
+
+  #yes:checked   ~ .reply-yes   { display: block; animation: fadeInUp .5s ease; }
+  #think:checked ~ .reply-think { display: block; animation: fadeInUp .5s ease; }
+
+  @media (max-width: 380px) {
+    .card { padding: 30px 18px 26px; }
+    .title { font-size: 22px; }
+    .btn { flex: 1 1 auto; padding: 0 18px; }
+    .paper { padding: 20px 16px 22px; }
+    .line { font-size: 15.5px; }
+  }
+</style>
+</head>
+<body>
+  <div class="scene">
+    <div class="card">
+
+      <input type="checkbox" id="open" class="sr-checkbox">
+
+      <div class="envelope-holder">
+        <label for="open" class="envelope">
+          <span class="flap"></span>
+          <span class="heart">&#9829;</span>
+        </label>
+      </div>
+
+      <h1 class="title">有一封信想在今天给你</h1>
+      <p class="subtitle">点一下拆开</p>
+
+      <section class="letter">
+        <div class="paper">
+          <h2 class="salute">给方晨恋：</h2>
+          <div class="lines">
+            <p class="line">我思考了很久该用什么方式向你传达我的心意。</p>
+            <p class="line">用微信发，太普通了</p>
+            <p class="line">用手写，你知道的我的字很丑。。</p>
+            <p class="line">所以想着用一个新奇一点的方法告诉你，</p>
+            <p class="line">我喜欢你。</p>
+            <p class="line">虽然每天都在说，但是这次真的不一样。</p>
+            <p class="line">我想知道你每一滴眼泪的原因。</p>
+            <p class="line">我想成为你能依靠的臂膀（正在学习中。卡了卡了）</p>
+            <p class="line">我想在你难过的时候给你带来欢乐。</p>
+            <p class="line">我想看到你的笑颜，所以我想成为你的笑颜。</p>
+            <p class="line">和你一起的时候时间过的很快，好像日子就这样从我们的欢声笑语中溜走了。</p>
+            <p class="line">我知道感情不是这么简单的事，所以更想认真地去了解你，</p>
+            <p class="line">如果你愿意，</p>
+            <p class="line">可以让我名正言顺地留在你身边吗？</p>
+          </div>
+
+          <div class="actions">
+            <input type="radio" name="reply" id="yes" class="sr-checkbox">
+            <input type="radio" name="reply" id="think" class="sr-checkbox">
+
+            <div class="btn-row">
+              <label for="yes" class="btn">我也喜欢你</label>
+              <label for="think" class="btn alt">让我想想</label>
+            </div>
+
+            <p class="reply reply-yes">谢谢你的回复，人皮子讨封成功，请和我一起创造更多属于我们的回忆吧</p>
+            <p class="reply reply-think">我明白你的顾虑，谢谢你能告诉我你的真实想法，我会努力让自己变得更好直到能够站在你身边</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</body>
+</html>
